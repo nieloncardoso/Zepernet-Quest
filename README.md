@@ -4,6 +4,8 @@ Jogo 2D de plataforma em **Godot 4.7**, escrito em **GDScript**. O personagem, a
 
 Objetivo: pegar as **6 moedas** e chegar à **porta dourada**.
 
+![Fase do jogo](docs/screenshot.png)
+
 ## Como jogar
 
 | Tecla | Ação |
