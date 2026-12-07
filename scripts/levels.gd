@@ -235,7 +235,7 @@ const LEVELS: Array = [
 			Vector2(760, 610),
 		],
 		"boss": true,
-		"boss_pos": Vector2(640, 615),
+		"boss_pos": Vector2(640, 600),
 		"boss_min_x": 260.0,
 		"boss_max_x": 1020.0,
 	},

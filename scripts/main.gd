@@ -8,6 +8,8 @@ const BossScene := preload("res://scenes/boss.tscn")
 const Levels := preload("res://scripts/levels.gd")
 const Brick := preload("res://scripts/brick.gd")
 const Door := preload("res://scripts/door.gd")
+const Shockwave := preload("res://scripts/shockwave.gd")
+const Burst := preload("res://scripts/burst.gd")
 
 ## Paredes invisíveis nas bordas, para o personagem não sair da tela.
 const WALLS: Array = [
@@ -42,6 +44,15 @@ var _boss_max_hp := 0
 var _boss_defeated := false
 var _stomp_cooldown := 0.0
 
+var _max_hearts := 3
+var _hearts := 3
+var _player_invuln := 0.0
+
+var _camera: Camera2D
+var _shake_time := 0.0
+var _shake_strength := 0.0
+var _shake_duration := 0.3
+
 var _coins := 0
 var _total_coins := 0
 var _elapsed := 0.0
@@ -60,6 +71,7 @@ func _ready() -> void:
 		Game.start_run()
 
 	RenderingServer.set_default_clear_color(_level["sky"])
+	_build_camera()
 	_build_level()
 	_build_player()
 	_build_goal()
@@ -67,6 +79,10 @@ func _ready() -> void:
 		_build_boss()
 	_build_hud()
 	_build_game_over()
+	_hearts = _max_hearts
+	Audio.play_music("boss" if bool(_level.get("boss", false)) else "stage")
+	if not Audio.mute_changed.is_connected(_on_mute_changed):
+		Audio.mute_changed.connect(_on_mute_changed)
 	_show_message(
 		"Fase %d/%d — %s" % [_level_index + 1, _level_count, _level["name"]],
 		2.2
@@ -74,6 +90,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _shake_time > 0.0:
+		_shake_time = maxf(_shake_time - delta, 0.0)
+		var s := _shake_strength * clampf(_shake_time / maxf(_shake_duration, 0.001), 0.0, 1.0)
+		_camera.offset = Vector2(randf_range(-s, s), randf_range(-s, s))
+	else:
+		_camera.offset = Vector2.ZERO
+
 	if _transitioning:
 		return
 
@@ -107,25 +130,82 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_stomp_cooldown = maxf(_stomp_cooldown - delta, 0.0)
-	if _dead or _finished or _boss == null or not is_instance_valid(_boss):
+	_player_invuln = maxf(_player_invuln - delta, 0.0)
+
+	if _dead or _finished:
+		return
+
+	_check_hazards()
+
+	if _boss == null or not is_instance_valid(_boss) or _boss.dying:
 		return
 	if _stomp_cooldown > 0.0:
 		return
 
 	var player_rect := Rect2(_player.global_position - Vector2(14, 20), Vector2(28, 40))
-	var boss_rect := Rect2(_boss.global_position - Vector2(45, 45), Vector2(90, 90))
+	var boss_rect := Rect2(_boss.global_position - Vector2(60, 60), Vector2(120, 120))
 	if not player_rect.intersects(boss_rect):
 		return
 
 	var player_bottom := player_rect.position.y + player_rect.size.y
-	if _player.velocity.y > 0.0 and player_bottom <= boss_rect.position.y + 32.0:
+	if _player.velocity.y > 0.0 and player_bottom <= boss_rect.position.y + 42.0:
 		_stomp_cooldown = 0.55
 		_player.bounce()
 		if _boss.hit():
+			_spawn_burst(_boss.global_position + Vector2(0, -44), Color("#ffd166"), 24.0)
+			_shake(8.0, 0.28)
 			_show_message("Golpe! O chefe perdeu vida.", 0.9)
+		else:
+			Audio.sfx("stomp")
 		_update_boss_hp()
 	else:
-		_game_over("O chefe venceu desta vez.")
+		_hurt_player(_boss.global_position.x)
+
+
+## Confere bolas de fogo e ondas de choque contra o herói.
+func _check_hazards() -> void:
+	if _player == null:
+		return
+	var player_rect := Rect2(_player.global_position - Vector2(14, 20), Vector2(28, 40))
+	for hazard: Node in get_tree().get_nodes_in_group("hazard"):
+		if not is_instance_valid(hazard):
+			continue
+		if not hazard.has_method("hit_rect"):
+			continue
+		var rect: Rect2 = hazard.hit_rect()
+		if player_rect.intersects(rect):
+			_spawn_burst(hazard.global_position, Color("#ff9a3d"), 18.0)
+			hazard.queue_free()
+			_hurt_player(hazard.global_position.x)
+
+
+func _hurt_player(from_x: float) -> void:
+	if _dead or _finished or _player_invuln > 0.0:
+		return
+	_player_invuln = 1.15
+	_hearts -= 1
+	_player.hurt(from_x)
+	_shake(10.0, 0.32)
+	Audio.sfx("hurt")
+	queue_redraw()
+	if _hearts <= 0:
+		_game_over("O Senhor das Trevas venceu.")
+	else:
+		_show_message("Cuidado! Restam %d coração(ões)." % _hearts, 1.3)
+
+
+func _shake(strength: float, duration: float) -> void:
+	_shake_strength = maxf(_shake_strength, strength)
+	_shake_duration = duration
+	_shake_time = maxf(_shake_time, duration)
+
+
+func _spawn_burst(pos: Vector2, color: Color = Color("#ffb347"), radius: float = 22.0) -> void:
+	var burst := Burst.new()
+	burst.position = pos
+	burst.color = color
+	burst.radius = radius
+	add_child(burst)
 
 
 func _draw() -> void:
@@ -145,9 +225,57 @@ func _draw() -> void:
 		_:
 			_draw_forest()
 
+	_draw_boss_bar()
+	_draw_hearts()
+
 	# Faixas escuras que deixam o texto do HUD legível.
 	draw_rect(Rect2(0, 0, 1280, 44), Color(0, 0, 0, 0.22))
 	draw_rect(Rect2(0, 668, 1280, 52), Color(0, 0, 0, 0.22))
+
+
+## Barra de vida do chefe, dividida em seis golpes.
+func _draw_boss_bar() -> void:
+	if not bool(_level.get("boss", false)) or _boss_defeated:
+		return
+	if not is_instance_valid(_boss):
+		return
+	var w := 520.0
+	var x := (1280.0 - w) * 0.5
+	var y := 68.0
+	draw_rect(Rect2(x - 5, y - 5, w + 10, 26), Color(0, 0, 0, 0.5))
+	draw_rect(Rect2(x, y, w, 16), Color(0.12, 0.04, 0.08, 0.92))
+	var frac := clampf(float(_boss.hp) / float(maxi(_boss_max_hp, 1)), 0.0, 1.0)
+	var fill := Color("#e33b4e")
+	if _boss.hp <= _boss_max_hp / 3:
+		fill = Color("#ff7a2e")
+	draw_rect(Rect2(x, y, w * frac, 16), fill)
+	draw_rect(Rect2(x, y, w * frac, 5), fill.lightened(0.25))
+	for i in range(1, _boss_max_hp):
+		var tx := x + w * float(i) / float(_boss_max_hp)
+		draw_line(Vector2(tx, y), Vector2(tx, y + 16), Color(0, 0, 0, 0.55), 1.5)
+	draw_rect(Rect2(x, y, w, 16), Color(1, 1, 1, 0.25), false, 1.5)
+
+
+## Corações do herói na luta contra o chefe.
+func _draw_hearts() -> void:
+	if not bool(_level.get("boss", false)):
+		return
+	for i in range(_max_hearts):
+		var filled := i < _hearts
+		var color := Color("#ef4d63") if filled else Color(0.22, 0.14, 0.19, 0.95)
+		_draw_heart(Vector2(38 + i * 34, 122), 11.0, color)
+
+
+func _draw_heart(center: Vector2, r: float, color: Color) -> void:
+	draw_circle(center + Vector2(-r * 0.48, -r * 0.32), r * 0.55, color)
+	draw_circle(center + Vector2(r * 0.48, -r * 0.32), r * 0.55, color)
+	draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-r * 0.98, -r * 0.16),
+		center + Vector2(r * 0.98, -r * 0.16),
+		center + Vector2(0, r * 0.98),
+	]), color)
+	draw_circle(center + Vector2(-r * 0.34, -r * 0.42), r * 0.18,
+		Color(1, 1, 1, 0.45))
 
 
 func _draw_stars() -> void:
@@ -677,6 +805,13 @@ func _create_body(
 	add_child(body)
 
 
+func _build_camera() -> void:
+	_camera = Camera2D.new()
+	_camera.position = Vector2(640, 360)
+	add_child(_camera)
+	_camera.make_current()
+
+
 func _build_player() -> void:
 	_player = PlayerScene.instantiate()
 	_player.position = _level["spawn"]
@@ -706,12 +841,16 @@ func _build_goal() -> void:
 func _build_boss() -> void:
 	_boss = BossScene.instantiate()
 	_boss.position = _level["boss_pos"]
+	_boss.floor_y = _level["boss_pos"].y
 	_boss.min_x = _level["boss_min_x"]
 	_boss.max_x = _level["boss_max_x"]
-	_boss.max_hp = 3
-	_boss.hp = 3
-	_boss_max_hp = 3
+	_boss.max_hp = 6
+	_boss.hp = 6
+	_boss_max_hp = 6
 	_boss.defeated.connect(_on_boss_defeated)
+	_boss.slammed.connect(_on_boss_slam)
+	_boss.blasted.connect(_on_boss_blast)
+	_boss.phase_changed.connect(_on_boss_phase)
 	add_child(_boss)
 
 
@@ -739,10 +878,10 @@ func _build_hud() -> void:
 	layer.add_child(_record_label)
 
 	_boss_label = Label.new()
-	_boss_label.position = Vector2(940, 48)
-	_boss_label.size = Vector2(316, 28)
-	_boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_boss_label.add_theme_font_size_override("font_size", 20)
+	_boss_label.position = Vector2(390, 42)
+	_boss_label.size = Vector2(500, 24)
+	_boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_label.add_theme_font_size_override("font_size", 17)
 	_boss_label.add_theme_color_override("font_color", Color("#ff8a80"))
 	layer.add_child(_boss_label)
 
@@ -770,7 +909,7 @@ func _build_hud() -> void:
 	_update_score()
 	_update_record()
 	_update_boss_hp()
-	_hint_label.text = "A/D ou setas para andar · Espaço para pular · R para reiniciar"
+	_hint_label.text = "A/D ou setas para andar · Espaço para pular · R para reiniciar · M para som"
 
 
 func _build_game_over() -> void:
@@ -839,13 +978,28 @@ func _update_boss_hp() -> void:
 		return
 	if not bool(_level.get("boss", false)):
 		_boss_label.text = ""
+		queue_redraw()
 		return
 	if _boss_defeated:
-		_boss_label.text = "Chefe derrotado"
+		_boss_label.text = "SENHOR DAS TREVAS DERROTADO"
 	elif is_instance_valid(_boss):
-		_boss_label.text = "Chefe: %d/%d" % [_boss.hp, _boss_max_hp]
+		var phase: int = 1
+		if _boss.max_hp > 0:
+			if _boss.hp <= _boss.max_hp / 3:
+				phase = 3
+			elif _boss.hp <= _boss.max_hp * 2 / 3:
+				phase = 2
+		_boss_label.text = "SENHOR DAS TREVAS — FASE %d/3" % phase
 	else:
 		_boss_label.text = ""
+	queue_redraw()
+
+
+func _on_mute_changed(muted: bool) -> void:
+	if muted:
+		_show_message("Som desligado. Pressione M para ligar.", 1.6)
+	else:
+		_show_message("Som ligado.", 1.2)
 
 
 func _on_coin_collected() -> void:
@@ -871,6 +1025,8 @@ func _game_over(reason: String) -> void:
 	_message_label.text = ""
 	_hint_label.text = "R para reiniciar a fase"
 	_overlay_reason.text = reason
+	Audio.stop_music()
+	Audio.sfx("gameover")
 	_update_score()
 	_update_boss_hp()
 	_overlay.visible = true
@@ -892,8 +1048,41 @@ func _on_boss_defeated() -> void:
 	_boss_defeated = true
 	_boss = null
 	_door.set_locked(false)
+	for hazard: Node in get_tree().get_nodes_in_group("hazard"):
+		hazard.queue_free()
+	Audio.stop_music()
+	Audio.sfx("door")
+	Audio.play_music("victory")
+	for i in range(4):
+		_spawn_burst(
+			Vector2(640, 560) + Vector2(randf_range(-160, 160), randf_range(-120, 60)),
+			Color("#ffa53d"), 30.0
+		)
+	_shake(14.0, 0.5)
 	_update_boss_hp()
-	_show_message("Chefe derrotado! A porta está livre.", 2.5)
+	_show_message("Chefe derrotado! A porta do trono está livre.", 2.8)
+
+
+func _on_boss_slam(origin: Vector2) -> void:
+	_shake(11.0, 0.35)
+	for direction: float in [-1.0, 1.0]:
+		var wave := Shockwave.new()
+		wave.position = Vector2(origin.x, 660.0)
+		wave.direction = direction
+		add_child(wave)
+	_spawn_burst(Vector2(origin.x, 652.0), Color("#ff8a3d"), 26.0)
+
+
+func _on_boss_blast(origin: Vector2) -> void:
+	_spawn_burst(origin, Color("#ffb347"), 26.0)
+	_shake(6.0, 0.2)
+
+
+func _on_boss_phase(phase: int) -> void:
+	_shake(12.0, 0.45)
+	_spawn_burst(Vector2(_boss.global_position.x, _boss.global_position.y - 20),
+		Color("#ff4d5e"), 36.0)
+	_show_message("O Senhor das Trevas está furioso! Fase %d." % phase, 1.8)
 
 
 func _finish() -> void:
@@ -904,6 +1093,7 @@ func _finish() -> void:
 	if _level_index < _level_count - 1:
 		_transitioning = true
 		Game.current_level = _level_index + 1
+		Audio.sfx("door")
 		_show_message("Fase concluída! %d/%d moedas" % [_coins, _total_coins], 1.4)
 		_hint_label.text = "Preparando a próxima fase..."
 		await get_tree().create_timer(1.4).timeout
@@ -911,6 +1101,8 @@ func _finish() -> void:
 		return
 
 	var is_record := Game.finish_run()
+	Audio.stop_music()
+	Audio.play_music("victory")
 	_show_message(
 		"Você salvou o reino! %d moedas em %.1f s." % [Game.run_coins, Game.run_time],
 		0.0

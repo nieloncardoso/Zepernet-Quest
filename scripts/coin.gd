@@ -36,5 +36,6 @@ func _on_body_entered(body: Node2D) -> void:
 	if _taken or not body is CharacterBody2D:
 		return
 	_taken = true
+	Audio.sfx("coin")
 	collected.emit()
 	queue_free()

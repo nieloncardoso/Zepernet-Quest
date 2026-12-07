@@ -19,6 +19,19 @@ var _fell := false
 var _coyote := 0.0
 var _buffer := 0.0
 var _facing := 1.0
+var _hurt_time := 0.0
+
+
+func _ready() -> void:
+	add_to_group("player")
+
+
+func _process(delta: float) -> void:
+	if _hurt_time > 0.0:
+		_hurt_time = maxf(_hurt_time - delta, 0.0)
+		modulate.a = 0.35 if int(_hurt_time * 16.0) % 2 == 0 else 1.0
+	elif modulate.a != 1.0:
+		modulate.a = 1.0
 
 
 func _physics_process(delta: float) -> void:
@@ -48,6 +61,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		_buffer = 0.0
 		_coyote = 0.0
+		Audio.sfx("jump")
 
 	# Soltar o botão no meio da subida dá um pulo mais curto.
 	if Input.is_action_just_released(&"jump") and velocity.y < JUMP_CUT:
@@ -73,6 +87,15 @@ func stop() -> void:
 ## Impulso para cima ao pisar na cabeça do chefe.
 func bounce() -> void:
 	velocity.y = -430.0
+
+
+## Empurrão ao levar dano, com piscada curta.
+func hurt(from_x: float) -> void:
+	var dir := signf(global_position.x - from_x)
+	if dir == 0.0:
+		dir = 1.0
+	velocity = Vector2(dir * 310.0, -390.0)
+	_hurt_time = 1.1
 
 
 func _draw() -> void:
