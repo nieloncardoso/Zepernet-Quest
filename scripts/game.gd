@@ -11,6 +11,12 @@ var best_score: int = 0
 var best_time: float = 0.0
 var runs: int = 0
 
+## Progresso da partida atual (uma partida = as seis fases seguidas).
+var current_level := 0
+var run_coins := 0
+var run_time := 0.0
+var run_active := false
+
 
 func _ready() -> void:
 	_setup_input()
@@ -48,6 +54,26 @@ func load_save() -> void:
 	best_score = int(data.get("best_score", 0))
 	best_time = float(data.get("best_time", 0.0))
 	runs = int(data.get("runs", 0))
+
+
+## Começa uma partida nova na primeira fase.
+func start_run() -> void:
+	current_level = 0
+	run_coins = 0
+	run_time = 0.0
+	run_active = true
+
+
+## Soma o resultado da fase concluída ao total da partida.
+func add_level(coins: int, time: float) -> void:
+	run_coins += coins
+	run_time += time
+
+
+## Fecha a partida e grava o recorde (total de moedas e tempo).
+func finish_run() -> bool:
+	run_active = false
+	return save_run(run_coins, run_time)
 
 
 ## Grava a partida e devolve `true` se ela virou recorde.

@@ -70,6 +70,11 @@ func stop() -> void:
 	velocity = Vector2.ZERO
 
 
+## Impulso para cima ao pisar na cabeça do chefe.
+func bounce() -> void:
+	velocity.y = -430.0
+
+
 func _draw() -> void:
 	draw_rect(Rect2(-14, -20, 28, 40), Color("#4fc3f7"))
 	draw_rect(Rect2(-14, -20, 28, 6), Color("#81d4fa"))
