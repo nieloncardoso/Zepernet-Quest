@@ -1,57 +1,63 @@
 # Publicar o Zepernet Quest
 
-O jogo já está pronto para o **nível mínimo viável**: uma fase completa, com
-controle do herói, placar de moedas, vitória na porta dourada, game over ao cair
-no buraco e reinício com `R`.
+O jogo está no **nível mínimo viável**: uma fase completa, controle do herói,
+placar de moedas, vitória na porta dourada, game over ao cair no buraco e
+reinício com `R`.
 
-Falta só gerar o arquivo que roda no navegador e subir em um link público.
+O build para navegador já está em `docs/` e é o que o GitHub Pages publica. O
+projeto usa o renderer **Compatibility** e exporta **sem threads**, para
+funcionar em hospedagem estática comum (o GitHub Pages não envia os cabeçalhos
+de isolamento que o modo com threads exige).
 
-## 1. Exportar para Web (Godot)
+## Jogar
 
-1. Abra o projeto no Godot 4.7.
-2. Menu **Editor → Gerenciar Modelos de Exportação** (Manage Export Templates).
-   Se ainda não estiverem instalados, clique em **Baixar e Instalar** (é um
-   download único de ~1 GB; serve para todas as exportações).
-3. Menu **Projeto → Exportar**.
-4. Clique em **Adicionar… → Web**.
-5. Em **Export Path**, escolha `build/web/index.html`.
-6. Clique em **Exportar Projeto**. O Godot cria a pasta `build/web/` com
-   `index.html`, `.wasm`, `.pck` e os arquivos de suporte.
+<https://nieloncardoso.github.io/Zepernet-Quest/>
 
-## 2. Testar localmente
+## 1. Ativar o GitHub Pages (uma vez)
+
+1. Abra <https://github.com/nieloncardoso/Zepernet-Quest/settings/pages>.
+2. Em **Build and deployment → Source**, escolha **Deploy from a branch**.
+3. Em **Branch**, escolha **main** e a pasta **/docs**. Salve.
+4. Espere 1–2 minutos. O link acima passa a funcionar.
+
+O arquivo `docs/.nojekyll` desliga o Jekyll e garante que o `.wasm` e o `.pck`
+sejam servidos como estão.
+
+## 2. Regerar o build web
+
+Os templates de exportação 4.7.2 já estão instalados. Pelo editor:
+
+1. **Projeto → Exportar**.
+2. Selecione o preset **Web**.
+3. **Exportar Projeto** para `docs/index.html`.
+
+Ou pelo terminal, na raiz do projeto:
+
+```bash
+godot --headless --path . --export-release "Web" "docs/index.html"
+```
+
+## 3. Testar localmente
 
 Não abra o `index.html` com dois cliques (o navegador bloqueia o carregamento
 dos arquivos). Suba um servidor na pasta:
 
 ```bash
-cd build/web
+cd docs
 python -m http.server 8000
 ```
 
 Depois abra `http://localhost:8000`.
 
-## 3. Publicar no itch.io
+## 4. itch.io (opcional)
 
 1. Crie um projeto em <https://itch.io/game/new>.
 2. Em **Kind of project**, escolha **HTML**.
-3. Compacte **o conteúdo** de `build/web/` em um `.zip` (o `index.html` precisa
-   ficar na raiz do zip, não dentro de uma subpasta).
+3. Compacte **o conteúdo** de `docs/` em um `.zip` (o `index.html` precisa
+   ficar na raiz do zip).
 4. Em **Uploads**, envie o `.zip` e marque **This file will be played in the
    browser**.
 5. Em **Embed options**, use `1280 × 720` e marque **Fullscreen button**.
-6. Salve e use o link público (`https://SEU-USUARIO.itch.io/zepernet-quest`).
-
-> Se o jogo ficar em tela preta no itch.io, verifique se o upload foi feito com
-> o conteúdo da pasta `build/web` na raiz do zip e se o projeto está marcado
-> como HTML (não como "Downloadable").
-
-## 4. Alternativa: GitHub Pages
-
-O mesmo `build/web/` pode ser publicado no próprio repositório:
-
-1. Copie o conteúdo para `docs/`.
-2. No GitHub: **Settings → Pages → Deploy from a branch → main / docs**.
-3. O link fica `https://nieloncardoso.github.io/Zepernet-Quest/`.
 
 ## 5. Checklist do critério mínimo
 
@@ -60,5 +66,5 @@ O mesmo `build/web/` pode ser publicado no próprio repositório:
 - [x] Placar de moedas na tela (`Moedas: x / 6`)
 - [x] Game over ao cair no buraco
 - [x] Reinício com `R`, sem intervenção de quem desenvolveu
-- [ ] Build web gerado
-- [ ] Link público no itch.io (ou GitHub Pages)
+- [x] Build web gerado em `docs/`
+- [ ] GitHub Pages ativado (passo 1)

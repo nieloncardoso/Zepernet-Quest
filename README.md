@@ -6,6 +6,8 @@ Objetivo: pegar as **6 moedas** e chegar à **porta dourada**. Se cair no buraco
 
 ![Fase do jogo](docs/screenshot.png)
 
+**Jogue no navegador:** <https://nieloncardoso.github.io/Zepernet-Quest/>
+
 ## Como jogar
 
 | Tecla | Ação |
@@ -23,7 +25,7 @@ Objetivo: pegar as **6 moedas** e chegar à **porta dourada**. Se cair no buraco
 
 ## Tecnologias
 
-- Godot 4.7 (renderer Forward+)
+- Godot 4.7 (renderer Compatibility, roda no navegador)
 - GDScript
 - `CharacterBody2D` para a física do personagem (`move_and_slide`)
 - `Area2D` para a coleta das moedas e a porta
