@@ -7,9 +7,10 @@ moedas, os cenários, o chefe, os sons e as músicas são feitos por código —
 projeto não depende de imagens ou áudios externos.
 
 Objetivo: pegar as moedas de cada fase, chegar ao **portão dourado** e, na última
-fase, derrotar o **Senhor das Trevas** com seis pisões na cabeça. Se cair no
-buraco, é **game over** — `R` reinicia a fase. Na luta final o herói tem **três
-corações**: encostar no chefe ou levar uma bola de fogo custa um coração.
+fase, derrotar o **Senhor das Trevas** com seis pisões na cabeça. O herói tem
+**três corações**: encostar em um inimigo (ou no chefe) custa um coração, com
+empurrão e um instante de invulnerabilidade. Cair no buraco é **game over** —
+`R` reinicia a fase.
 
 ![Fase do jogo](docs/screenshot.png)
 
@@ -26,16 +27,32 @@ momento, inclusive no meio de uma fase.
 
 ## As oito fases
 
-| # | Fase | Moedas | Cenário |
-|---|---|---|---|
-| 1 | Floresta Sombria | 6 | árvores, vaga-lumes e castelo ao longe |
-| 2 | Cavernas Ecoantes | 7 | teto de pedra, estalactites e cogumelos brilhantes |
-| 3 | Ruínas do Deserto | 7 | dunas, colunas quebradas e arco em ruínas |
-| 4 | Bosque de Cristal | 7 | cristais gigantes, aurora e brilhos |
-| 5 | Castelo Sombrio | 8 | salão com janelas em arco, colunas e bandeiras |
-| 6 | Pântano Nebuloso | 7 | árvores tortas, névoa, poças e vaga-lumes |
-| 7 | Masmorra do Castelo | 7 | celas com grades, correntes, ossos e tochas |
-| 8 | Trono do Senhor das Trevas | 4 | sala do trono com lua de sangue e braseiros |
+| # | Fase | Moedas | Cenário | Inimigos |
+|---|---|---|---|---|
+| 1 | Floresta Sombria | 6 | árvores, vaga-lumes e castelo ao longe | — |
+| 2 | Cavernas Ecoantes | 7 | teto de pedra, estalactites e cogumelos brilhantes | 2 goblins e 1 morcego |
+| 3 | Ruínas do Deserto | 7 | dunas, colunas quebradas e arco em ruínas | 2 escorpiões e 1 esqueleto |
+| 4 | Bosque de Cristal | 7 | cristais gigantes, aurora e brilhos | — |
+| 5 | Castelo Sombrio | 8 | salão com janelas em arco, colunas e bandeiras | 2 esqueletos e 1 morcego |
+| 6 | Pântano Nebuloso | 7 | árvores tortas, névoa, poças e vaga-lumes | 2 slimes e 1 morcego |
+| 7 | Masmorra do Castelo | 7 | celas com grades, correntes, ossos e tochas | 2 ratos e 1 esqueleto |
+| 8 | Trono do Senhor das Trevas | 4 | sala do trono com lua de sangue e braseiros | o chefe |
+
+## Inimigos
+
+![Inimigos nas ruínas do deserto](docs/screenshot-enemies.png)
+
+Cinco fases têm bichos que patrulham um trecho do chão ou de uma plataforma:
+
+- **Cavernas Ecoantes** — goblins de clava e um morcego;
+- **Ruínas do Deserto** — escorpiões e um esqueleto de espada;
+- **Castelo Sombrio** — esqueletos e um morcego;
+- **Pântano Nebuloso** — slimes e um morcego;
+- **Masmorra do Castelo** — ratos e um esqueleto.
+
+Pule em cima da cabeça para derrotá-los e dar um quique. Encostar de lado custa
+um coração; sem corações, é game over. Os morcegos voam em zigue-zague e também
+podem ser pisados.
 
 Na última fase o portão fica **trancado com grades** até o chefe cair. A luta
 tem **seis golpes** e **três fases**: ele começa investindo, passa a dar saltos
@@ -52,6 +69,7 @@ o herói.
 | `A` / `←` | andar para a esquerda |
 | `D` / `→` | andar para a direita |
 | `Espaço` / `W` / `↑` | pular (segurar = pulo mais alto) |
+| `Espaço` na cabeça do inimigo | derrotar o inimigo |
 | `R` | reiniciar a fase |
 | `M` | ligar/desligar o som |
 | `Esc` | voltar ao menu |
@@ -72,6 +90,7 @@ o herói.
 - `StaticBody2D` + `RectangleShape2D` para o chão e as plataformas
 - Dados das fases em `levels.gd` (o mesmo `main.gd` monta as oito)
 - Chefe com 6 pontos de vida, três fases e ataques telegrafados (investida, salto e bolas de fogo)
+- Inimigos por fase com patrulha, morcegos voadores e pisão que os derrota
 - Herói com três corações e invulnerabilidade temporária na luta final
 - Efeitos e músicas sintetizados em WAV por `tools/gen_audio.py` e tocados por um autoload
 - Visual medieval desenhado com `_draw()`: cavaleiro, castelo, tijolos, tochas e portão
@@ -89,6 +108,7 @@ scenes/
   player.tscn  personagem (CharacterBody2D + colisão)
   coin.tscn    moeda (Area2D + colisão circular)
   boss.tscn    chefe da última fase (Area2D)
+  enemy.tscn   inimigos de fase (goblin, escorpião, esqueleto, slime, rato e morcego)
 scripts/
   game.gd      autoload: recordes, salvamento, teclas e progresso da partida
   audio.gd     autoload: efeitos, músicas em loop e tecla M
@@ -97,6 +117,7 @@ scripts/
   main.gd      monta a fase, HUD, vitória, game over e passagem de fase
   player.gd    movimento, pulo com coyote time, dano e queda no buraco
   boss.gd      três fases, investida, salto, bolas de fogo e derrota
+  enemy.gd     patrulha, morcego voador e pisão que derrota o inimigo
   orb.gd       bola de fogo do chefe
   shockwave.gd onda de choque do salto
   burst.gd     explosão curta dos golpes e da queda do chefe

@@ -5,6 +5,7 @@ extends Node2D
 const PlayerScene := preload("res://scenes/player.tscn")
 const CoinScene := preload("res://scenes/coin.tscn")
 const BossScene := preload("res://scenes/boss.tscn")
+const EnemyScene := preload("res://scenes/enemy.tscn")
 const Levels := preload("res://scripts/levels.gd")
 const Brick := preload("res://scripts/brick.gd")
 const Door := preload("res://scripts/door.gd")
@@ -145,6 +146,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_check_hazards()
+	_check_enemies()
 
 	if _boss == null or not is_instance_valid(_boss) or _boss.dying:
 		return
@@ -188,6 +190,31 @@ func _check_hazards() -> void:
 			_hurt_player(hazard.global_position.x)
 
 
+## Inimigos de fase: pisar na cabeça derrota; encostar de lado machuca.
+func _check_enemies() -> void:
+	if _player == null:
+		return
+	var player_rect := Rect2(_player.global_position - Vector2(14, 20), Vector2(28, 40))
+	for enemy: Node in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(enemy) or enemy.dying:
+			continue
+		if not enemy.has_method("hit_rect"):
+			continue
+		var rect: Rect2 = enemy.hit_rect()
+		if not player_rect.intersects(rect):
+			continue
+		var bottom := player_rect.position.y + player_rect.size.y
+		if _player.velocity.y > 0.0 and _stomp_cooldown <= 0.0 and bottom <= rect.position.y + 20.0:
+			_stomp_cooldown = 0.35
+			_player.bounce()
+			enemy.stomp()
+			Audio.sfx("stomp")
+			_spawn_burst(enemy.global_position + Vector2(0, -18), Color("#ffd166"), 20.0)
+			_shake(4.0, 0.16)
+		else:
+			_hurt_player(enemy.global_position.x)
+
+
 func _hurt_player(from_x: float) -> void:
 	if _dead or _finished or _player_invuln > 0.0:
 		return
@@ -198,7 +225,10 @@ func _hurt_player(from_x: float) -> void:
 	Audio.sfx("hurt")
 	queue_redraw()
 	if _hearts <= 0:
-		_game_over("O Senhor das Trevas venceu.")
+		if bool(_level.get("boss", false)):
+			_game_over("O Senhor das Trevas venceu.")
+		else:
+			_game_over("Você ficou sem corações.")
 	else:
 		_show_message("Cuidado! Restam %d coração(ões)." % _hearts, 1.3)
 
@@ -271,8 +301,6 @@ func _draw_boss_bar() -> void:
 
 ## Corações do herói na luta contra o chefe.
 func _draw_hearts() -> void:
-	if not bool(_level.get("boss", false)):
-		return
 	for i in range(_max_hearts):
 		var filled := i < _hearts
 		var color := Color("#ef4d63") if filled else Color(0.22, 0.14, 0.19, 0.95)
@@ -876,6 +904,16 @@ func _build_level() -> void:
 		coin.collected.connect(_on_coin_collected)
 		add_child(coin)
 		_total_coins += 1
+
+	for data: Dictionary in _level.get("enemies", []):
+		var enemy := EnemyScene.instantiate()
+		enemy.kind = String(data.get("kind", "goblin"))
+		enemy.min_x = float(data.get("min_x", 0.0))
+		enemy.max_x = float(data.get("max_x", 100.0))
+		enemy.base_y = float(data.get("y", 660.0))
+		enemy.speed = float(data.get("speed", 62.0))
+		enemy.position = Vector2(float(data.get("x", 100.0)), enemy.base_y)
+		add_child(enemy)
 
 
 func _create_body(

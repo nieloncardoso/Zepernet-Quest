@@ -82,6 +82,11 @@ const LEVELS: Array = [
 			Vector2(1145, 390),
 			Vector2(1120, 610),
 		],
+		"enemies": [
+			{"kind": "goblin", "x": 210.0, "y": 660.0, "min_x": 150.0, "max_x": 285.0, "speed": 62.0},
+			{"kind": "bat", "x": 540.0, "y": 600.0, "min_x": 460.0, "max_x": 690.0, "speed": 86.0},
+			{"kind": "goblin", "x": 1010.0, "y": 660.0, "min_x": 870.0, "max_x": 1250.0, "speed": 66.0},
+		],
 	},
 	{
 		"name": "Ruínas do Deserto",
@@ -120,6 +125,11 @@ const LEVELS: Array = [
 			Vector2(860, 610),
 			Vector2(970, 450),
 			Vector2(1210, 510),
+		],
+		"enemies": [
+			{"kind": "scorpion", "x": 190.0, "y": 660.0, "min_x": 120.0, "max_x": 245.0, "speed": 55.0},
+			{"kind": "scorpion", "x": 800.0, "y": 660.0, "min_x": 735.0, "max_x": 900.0, "speed": 60.0},
+			{"kind": "skeleton", "x": 680.0, "y": 540.0, "min_x": 630.0, "max_x": 730.0, "speed": 46.0},
 		],
 	},
 	{
@@ -203,6 +213,11 @@ const LEVELS: Array = [
 			Vector2(1050, 530),
 			Vector2(1210, 510),
 		],
+		"enemies": [
+			{"kind": "skeleton", "x": 180.0, "y": 660.0, "min_x": 110.0, "max_x": 225.0, "speed": 52.0},
+			{"kind": "skeleton", "x": 520.0, "y": 660.0, "min_x": 410.0, "max_x": 580.0, "speed": 56.0},
+			{"kind": "bat", "x": 900.0, "y": 590.0, "min_x": 780.0, "max_x": 1010.0, "speed": 82.0},
+		],
 	},
 	{
 		"name": "Pântano Nebuloso",
@@ -241,6 +256,11 @@ const LEVELS: Array = [
 			Vector2(790, 610),
 			Vector2(930, 510),
 			Vector2(1080, 610),
+		],
+		"enemies": [
+			{"kind": "slime", "x": 220.0, "y": 660.0, "min_x": 150.0, "max_x": 270.0, "speed": 44.0},
+			{"kind": "slime", "x": 760.0, "y": 660.0, "min_x": 715.0, "max_x": 865.0, "speed": 48.0},
+			{"kind": "bat", "x": 540.0, "y": 590.0, "min_x": 430.0, "max_x": 660.0, "speed": 78.0},
 		],
 	},
 	{
@@ -281,6 +301,11 @@ const LEVELS: Array = [
 			Vector2(750, 350),
 			Vector2(960, 450),
 			Vector2(1120, 530),
+		],
+		"enemies": [
+			{"kind": "rat", "x": 200.0, "y": 660.0, "min_x": 145.0, "max_x": 235.0, "speed": 72.0},
+			{"kind": "rat", "x": 440.0, "y": 660.0, "min_x": 395.0, "max_x": 580.0, "speed": 76.0},
+			{"kind": "skeleton", "x": 820.0, "y": 660.0, "min_x": 735.0, "max_x": 895.0, "speed": 52.0},
 		],
 	},
 	{
