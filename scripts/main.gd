@@ -113,7 +113,7 @@ func _process(delta: float) -> void:
 		_elapsed += delta
 
 
-## Atalho de teste: teclas 1 a 6 pulam direto para a fase.
+## Atalho de teste: teclas 1 a 8 pulam direto para a fase.
 func _unhandled_input(event: InputEvent) -> void:
 	if _transitioning or not (event is InputEventKey):
 		return
@@ -220,6 +220,10 @@ func _draw() -> void:
 			_draw_crystal()
 		"castle":
 			_draw_castle_hall()
+		"swamp":
+			_draw_swamp()
+		"dungeon":
+			_draw_dungeon()
 		"throne":
 			_draw_throne_room()
 		_:
@@ -596,6 +600,129 @@ func _draw_castle_hall() -> void:
 
 	# Rodapé de pedra entre a parede e o chão.
 	draw_rect(Rect2(0, 600, 1280, 120), Color("#1a1520"))
+
+
+## Pântano: árvores mortas, névoa em camadas, poças e vaga-lumes.
+func _draw_swamp() -> void:
+	var mist := Color(0.55, 0.72, 0.66, 0.10)
+	draw_rect(Rect2(0, 0, 1280, 720), Color("#16221f"))
+
+	# Lua esverdeada atrás da névoa.
+	draw_circle(Vector2(920, 150), 96, Color(0.62, 0.78, 0.68, 0.16))
+	draw_circle(Vector2(920, 150), 58, Color(0.78, 0.90, 0.78, 0.22))
+
+	# Árvores retorcidas ao fundo.
+	for tree: Array in [
+		[90.0, 0.9], [300.0, 0.7], [560.0, 1.0],
+		[820.0, 0.8], [1080.0, 1.1], [1240.0, 0.7],
+	]:
+		var tx: float = tree[0]
+		var s: float = tree[1]
+		draw_rect(Rect2(tx - 13 * s, 300, 26 * s, 360), Color("#1c2a22"))
+		draw_rect(Rect2(tx - 13 * s, 300, 9 * s, 360), Color("#24352a"))
+		for side: float in [-1.0, 1.0]:
+			draw_line(
+				Vector2(tx, 400), Vector2(tx + side * 90 * s, 300),
+				Color("#1c2a22"), 9.0 * s
+			)
+			draw_line(
+				Vector2(tx + side * 40 * s, 360),
+				Vector2(tx + side * 110 * s, 250),
+				Color("#1c2a22"), 6.0 * s
+			)
+		# Musgo pendurado.
+		for i in range(4):
+			var mx := tx - 30 * s + i * 20 * s
+			draw_line(
+				Vector2(mx, 300), Vector2(mx + 4, 300 + 70 * s + i * 12),
+				Color(0.32, 0.48, 0.30, 0.55), 3.0
+			)
+
+	# Camadas de névoa.
+	draw_rect(Rect2(0, 250, 1280, 120), mist)
+	draw_rect(Rect2(0, 420, 1280, 90), Color(0.55, 0.72, 0.66, 0.07))
+
+	# Poças da frente.
+	for puddle: Array in [[150.0, 120.0], [520.0, 90.0], [890.0, 140.0], [1180.0, 100.0]]:
+		var px: float = puddle[0]
+		var pw: float = puddle[1]
+		draw_rect(Rect2(px - pw * 0.5, 648, pw, 12), Color(0.18, 0.29, 0.30, 0.55))
+		draw_line(
+			Vector2(px - pw * 0.4, 650), Vector2(px + pw * 0.3, 650),
+			Color(0.62, 0.82, 0.78, 0.35), 2.0
+		)
+
+	# Vaga-lumes.
+	for i in range(14):
+		var fx := fmod(i * 97.0 + 43.0, 1280.0)
+		var fy := 300.0 + fmod(i * 61.0, 330.0)
+		var pulse := 0.35 + 0.35 * sin(i * 1.7)
+		draw_circle(Vector2(fx, fy), 3.0, Color(0.85, 1.0, 0.55, pulse))
+		draw_circle(Vector2(fx, fy), 8.0, Color(0.85, 1.0, 0.55, pulse * 0.2))
+
+	# Juncos.
+	for i in range(18):
+		var rx := fmod(i * 71.0 + 15.0, 1280.0)
+		var rh := 26.0 + fmod(i * 13.0, 26.0)
+		draw_line(Vector2(rx, 662), Vector2(rx - 4.0, 662 - rh), Color(0.28, 0.40, 0.25), 2.0)
+		draw_circle(Vector2(rx - 4.0, 662 - rh), 3.0, Color(0.36, 0.30, 0.18))
+
+
+## Masmorra: parede de pedra, celas com grades, correntes e tochas.
+func _draw_dungeon() -> void:
+	var stone := Color("#2b2c38")
+	var stone_dark := Color("#1c1d26")
+	var stone_light := Color("#3c3e4e")
+	draw_rect(Rect2(0, 0, 1280, 720), stone_dark)
+
+	# Parede de blocos.
+	var y := 0.0
+	var row := 0
+	while y < 620.0:
+		var x := 0.0 if row % 2 == 0 else 40.0
+		while x < 1280.0:
+			draw_rect(Rect2(x + 2, y + 2, 76, 56), stone)
+			draw_line(Vector2(x + 2, y + 2), Vector2(x + 78, y + 2), stone_light, 1.5)
+			x += 80.0
+		y += 60.0
+		row += 1
+
+	# Celas com grades.
+	for cx: float in [180.0, 640.0, 1100.0]:
+		draw_rect(Rect2(cx - 96, 140, 192, 300), Color("#0d0e14"))
+		draw_rect(Rect2(cx - 96, 140, 192, 300), Color(0.05, 0.05, 0.08, 0.85))
+		for bar in range(7):
+			var bx := cx - 88.0 + bar * 29.0
+			draw_line(Vector2(bx, 140), Vector2(bx, 440), Color("#4a4c5e"), 6.0)
+			draw_line(Vector2(bx, 140), Vector2(bx, 440), Color("#5d6075"), 2.0)
+		draw_line(Vector2(cx - 100, 160), Vector2(cx + 100, 160), Color("#4a4c5e"), 8.0)
+		draw_line(Vector2(cx - 100, 412), Vector2(cx + 100, 412), Color("#4a4c5e"), 8.0)
+		# Ossos no fundo da cela.
+		draw_line(Vector2(cx - 40, 430), Vector2(cx + 30, 420), Color("#c9c3ad"), 3.0)
+		draw_circle(Vector2(cx - 42, 430), 6.0, Color("#d6d0ba"))
+		draw_circle(Vector2(cx + 32, 418), 5.0, Color("#d6d0ba"))
+
+	# Correntes penduradas entre as celas.
+	for chain_x: float in [370.0, 900.0]:
+		var ly := 120.0
+		while ly < 260.0:
+			draw_arc(Vector2(chain_x, ly), 7.0, 0.0, TAU, 10, Color("#5a5c6c"), 2.5)
+			ly += 12.0
+		draw_arc(Vector2(chain_x, 268), 12.0, PI * 0.15, PI * 0.85, 12, Color("#6a6c7e"), 4.0)
+
+	# Tochas nas pilastras.
+	for tx: float in [420.0, 860.0]:
+		draw_rect(Rect2(tx - 20, 80, 40, 540), Color("#24252f"))
+		draw_rect(Rect2(tx - 20, 80, 10, 540), Color("#31323e"))
+		draw_rect(Rect2(tx - 4, 300, 8, 26), Color("#4a2f1c"))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(tx - 10, 300), Vector2(tx, 268), Vector2(tx + 10, 300),
+		]), Color("#ff9a2e"))
+		draw_circle(Vector2(tx, 292), 26, Color(1.0, 0.6, 0.2, 0.09))
+
+	# Água suja no chão.
+	draw_rect(Rect2(0, 640, 1280, 26), Color(0.14, 0.16, 0.20, 0.6))
+	draw_line(Vector2(0, 642), Vector2(1280, 642), Color(0.35, 0.40, 0.46, 0.4), 2.0)
 
 
 ## Sala do trono: arco vermelho, trono no estrado, tapete, colunas e braseiros.

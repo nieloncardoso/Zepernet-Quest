@@ -22,6 +22,10 @@ func _draw() -> void:
 			_draw_crystal()
 		"wood":
 			_draw_wood()
+		"swamp":
+			_draw_swamp_mud()
+		"dungeon":
+			_draw_dungeon_stone()
 		"none":
 			pass
 		_:
@@ -142,3 +146,40 @@ func _draw_wood() -> void:
 			x += 40.0
 		y += 10.0
 		row += 1
+
+
+## Lama do pântano: manchas e bolhas.
+func _draw_swamp_mud() -> void:
+	var half := size * 0.5
+	var i := 0
+	while i < 12:
+		var px := -half.x + fmod(i * 47.0, maxf(size.x - 10.0, 1.0)) + 5.0
+		var py := -half.y + fmod(i * 29.0, maxf(size.y - 10.0, 1.0)) + 5.0
+		draw_circle(Vector2(px, py), 4.0 + fmod(i * 3.0, 5.0), line_color)
+		i += 1
+	draw_line(Vector2(-half.x, -half.y + 3.0), Vector2(half.x, -half.y + 3.0),
+		Color(0.55, 0.75, 0.45, 0.16), 2.5)
+	# Poça rasa no topo.
+	draw_rect(Rect2(-half.x + 6, -half.y + 2, size.x * 0.55, 4), Color(0.3, 0.45, 0.45, 0.3))
+
+
+## Pedra escura da masmorra: blocos grandes e úmidos.
+func _draw_dungeon_stone() -> void:
+	var half := size * 0.5
+	var y := -half.y
+	var row := 0
+	while y < half.y - 2.0:
+		var bottom := minf(y + 17.0, half.y)
+		draw_line(Vector2(-half.x, bottom), Vector2(half.x, bottom),
+			Color(0, 0, 0, 0.34), 1.6)
+		draw_line(Vector2(-half.x, y + 1.0), Vector2(half.x, y + 1.0),
+			Color(1, 1, 1, 0.05), 1.0)
+		var x := -half.x + (26.0 if row % 2 == 1 else 0.0)
+		while x < half.x - 2.0:
+			draw_line(Vector2(x, y), Vector2(x, bottom), Color(0, 0, 0, 0.26), 1.2)
+			x += 52.0
+		y += 17.0
+		row += 1
+	draw_line(Vector2(-half.x, -half.y + 3.0), Vector2(half.x, -half.y + 3.0),
+		Color(0.42, 0.5, 0.55, 0.18), 2.0)
+

@@ -1,7 +1,7 @@
 # Zepernet Quest
 
 Jogo 2D de plataforma em **Godot 4.7**, escrito em **GDScript**, com tema
-**medieval**: um cavaleiro precisa atravessar **6 fases**, cada uma com cenário
+**medieval**: um cavaleiro precisa atravessar **8 fases**, cada uma com cenário
 próprio, pegar as moedas e derrotar o **Senhor das Trevas**. O cavaleiro, as
 moedas, os cenários, o chefe, os sons e as músicas são feitos por código — o
 projeto não depende de imagens ou áudios externos.
@@ -15,7 +15,7 @@ corações**: encostar no chefe ou levar uma bola de fogo custa um coração.
 
 **Jogue no navegador:** <https://nieloncardoso.github.io/Zepernet-Quest/>
 
-## As seis fases
+## As oito fases
 
 | # | Fase | Moedas | Cenário |
 |---|---|---|---|
@@ -24,7 +24,9 @@ corações**: encostar no chefe ou levar uma bola de fogo custa um coração.
 | 3 | Ruínas do Deserto | 7 | dunas, colunas quebradas e arco em ruínas |
 | 4 | Bosque de Cristal | 7 | cristais gigantes, aurora e brilhos |
 | 5 | Castelo Sombrio | 8 | salão com janelas em arco, colunas e bandeiras |
-| 6 | Trono do Senhor das Trevas | 4 | sala do trono com lua de sangue e braseiros |
+| 6 | Pântano Nebuloso | 7 | árvores tortas, névoa, poças e vaga-lumes |
+| 7 | Masmorra do Castelo | 7 | celas com grades, correntes, ossos e tochas |
+| 8 | Trono do Senhor das Trevas | 4 | sala do trono com lua de sangue e braseiros |
 
 Na última fase o portão fica **trancado com grades** até o chefe cair. A luta
 tem **seis golpes** e **três fases**: ele começa investindo, passa a dar saltos
@@ -43,7 +45,7 @@ o herói.
 | `Espaço` / `W` / `↑` | pular (segurar = pulo mais alto) |
 | `R` | reiniciar a fase |
 | `M` | ligar/desligar o som |
-| `1`–`6` | ir direto para uma fase (atalho) |
+| `1`–`8` | ir direto para uma fase (atalho) |
 
 ## Como executar
 
@@ -58,12 +60,12 @@ o herói.
 - `CharacterBody2D` para a física do personagem (`move_and_slide`)
 - `Area2D` para a coleta das moedas, a porta e o chefe
 - `StaticBody2D` + `RectangleShape2D` para o chão e as plataformas
-- Dados das fases em `levels.gd` (o mesmo `main.gd` monta as seis)
+- Dados das fases em `levels.gd` (o mesmo `main.gd` monta as oito)
 - Chefe com 6 pontos de vida, três fases e ataques telegrafados (investida, salto e bolas de fogo)
 - Herói com três corações e invulnerabilidade temporária na luta final
 - Efeitos e músicas sintetizados em WAV por `tools/gen_audio.py` e tocados por um autoload
 - Visual medieval desenhado com `_draw()`: cavaleiro, castelo, tijolos, tochas e portão
-- Um cenário diferente por fase: floresta, caverna, deserto, cristais, salão e sala do trono
+- Um cenário diferente por fase: floresta, caverna, deserto, cristais, salão, pântano, masmorra e sala do trono
 - Texturas de chão por tema (grama, rocha, areia, cristal, madeira e pedra)
 - Salvamento em JSON com `FileAccess`
 
@@ -79,7 +81,7 @@ scenes/
 scripts/
   game.gd      autoload: recordes, salvamento, teclas e progresso da partida
   audio.gd     autoload: efeitos, músicas em loop e tecla M
-  levels.gd    dados das 6 fases (cenário, plataformas, moedas, chefe)
+  levels.gd    dados das 8 fases (cenário, plataformas, moedas, chefe)
   main.gd      monta a fase, HUD, vitória, game over e passagem de fase
   player.gd    movimento, pulo com coyote time, dano e queda no buraco
   boss.gd      três fases, investida, salto, bolas de fogo e derrota
@@ -95,12 +97,12 @@ tools/
 
 ## Progresso salvo
 
-Ao terminar as seis fases, o jogo grava `user://save.json` com o total de
-moedas (39) e o tempo somado da partida:
+Ao terminar as oito fases, o jogo grava `user://save.json` com o total de
+moedas (53) e o tempo somado da partida:
 
 ```json
 {
-  "best_score": 39,
+  "best_score": 53,
   "best_time": 186.4,
   "runs": 3,
   "last_played": "2026-12-07"
@@ -113,7 +115,7 @@ No Windows, o arquivo fica em `%APPDATA%\Godot\app_userdata\Zepernet Quest\save.
 
 - Física de plataforma: gravidade, pulo com altura variável, *coyote time* e *jump buffer*
 - Estado de jogo: vitória, game over, reinício e passagem de fase
-- Dados de fase em uma estrutura única, reaproveitada pelas seis fases
+- Dados de fase em uma estrutura única, reaproveitada pelas oito fases
 - Chefe com máquina de estados: patrulha, pré-aviso, investida, salto, tiro e recuperação
 - Síntese de áudio: ondas quadradas, triângulo e ruído gerando efeitos e músicas em loop
 - Identidade visual medieval: cavaleiro com elmo, escudo e espada; castelo com bandeiras; portão com tochas e grades

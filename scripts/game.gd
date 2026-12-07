@@ -11,7 +11,7 @@ var best_score: int = 0
 var best_time: float = 0.0
 var runs: int = 0
 
-## Progresso da partida atual (uma partida = as seis fases seguidas).
+## Progresso da partida atual (uma partida = as oito fases seguidas).
 var current_level := 0
 var run_coins := 0
 var run_time := 0.0
