@@ -10,13 +10,16 @@ extends RefCounted
 const LEVELS: Array = [
 	{
 		"name": "Floresta Sombria",
+		"theme": "forest",
+		"ground_style": "grass",
+		"platform_style": "wood",
 		"sky": Color(0.082, 0.106, 0.169),
 		"hill_far": Color(0.122, 0.153, 0.251),
 		"hill_near": Color(0.149, 0.192, 0.310),
 		"ground_color": Color(0.239, 0.353, 0.239),
 		"ground_top": Color(0.353, 0.561, 0.310),
-		"platform_color": Color(0.290, 0.306, 0.412),
-		"platform_top": Color(0.424, 0.439, 0.525),
+		"platform_color": Color(0.290, 0.239, 0.176),
+		"platform_top": Color(0.478, 0.400, 0.290),
 		"stars": true,
 		"crescent": true,
 		"sky_body": Color(0.949, 0.925, 0.816),
@@ -44,6 +47,9 @@ const LEVELS: Array = [
 	},
 	{
 		"name": "Cavernas Ecoantes",
+		"theme": "cave",
+		"ground_style": "rock",
+		"platform_style": "rock",
 		"sky": Color(0.102, 0.067, 0.094),
 		"hill_far": Color(0.165, 0.102, 0.133),
 		"hill_near": Color(0.227, 0.141, 0.188),
@@ -79,6 +85,9 @@ const LEVELS: Array = [
 	},
 	{
 		"name": "Ruínas do Deserto",
+		"theme": "desert",
+		"ground_style": "sand",
+		"platform_style": "sand",
 		"sky": Color(0.169, 0.106, 0.180),
 		"hill_far": Color(0.353, 0.204, 0.157),
 		"hill_near": Color(0.478, 0.290, 0.188),
@@ -115,6 +124,9 @@ const LEVELS: Array = [
 	},
 	{
 		"name": "Bosque de Cristal",
+		"theme": "crystal",
+		"ground_style": "crystal",
+		"platform_style": "crystal",
 		"sky": Color(0.055, 0.141, 0.188),
 		"hill_far": Color(0.078, 0.251, 0.314),
 		"hill_near": Color(0.114, 0.337, 0.400),
@@ -152,6 +164,9 @@ const LEVELS: Array = [
 	},
 	{
 		"name": "Castelo Sombrio",
+		"theme": "castle",
+		"ground_style": "stone",
+		"platform_style": "stone",
 		"sky": Color(0.102, 0.055, 0.078),
 		"hill_far": Color(0.165, 0.078, 0.094),
 		"hill_near": Color(0.227, 0.110, 0.133),
@@ -191,6 +206,9 @@ const LEVELS: Array = [
 	},
 	{
 		"name": "Trono do Senhor das Trevas",
+		"theme": "throne",
+		"ground_style": "stone",
+		"platform_style": "stone",
 		"sky": Color(0.071, 0.031, 0.047),
 		"hill_far": Color(0.141, 0.063, 0.086),
 		"hill_near": Color(0.204, 0.094, 0.125),

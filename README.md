@@ -1,10 +1,12 @@
 # Zepernet Quest
 
-Jogo 2D de plataforma em **Godot 4.7**, escrito em **GDScript**. São **6 fases**
-com temas próprios e um **chefe final**. O personagem, as moedas, os cenários e
-o chefe são desenhados por código — o projeto não depende de imagens externas.
+Jogo 2D de plataforma em **Godot 4.7**, escrito em **GDScript**, com tema
+**medieval**: um cavaleiro precisa atravessar **6 fases**, cada uma com cenário
+próprio, pegar as moedas e derrotar o **Senhor das Trevas**. O cavaleiro, as
+moedas, os cenários e o chefe são desenhados por código — o projeto não depende
+de imagens externas.
 
-Objetivo: pegar as moedas de cada fase, chegar à **porta dourada** e, na última
+Objetivo: pegar as moedas de cada fase, chegar ao **portão dourado** e, na última
 fase, derrotar o **Senhor das Trevas** com três pisões na cabeça. Se cair no
 buraco (ou encostar no chefe pelo lado), é **game over** — `R` reinicia a fase.
 
@@ -14,14 +16,19 @@ buraco (ou encostar no chefe pelo lado), é **game over** — `R` reinicia a fas
 
 ## As seis fases
 
-| # | Fase | Moedas | Destaque |
+| # | Fase | Moedas | Cenário |
 |---|---|---|---|
-| 1 | Floresta Sombria | 6 | plataformas e vão inicial |
-| 2 | Cavernas Ecoantes | 7 | corredores com plataformas altas |
-| 3 | Ruínas do Deserto | 7 | chão dividido em quatro ilhas |
-| 4 | Bosque de Cristal | 7 | subida em degraus até o topo |
-| 5 | Castelo Sombrio | 8 | plataformas em zigue-zague |
-| 6 | Trono do Senhor das Trevas | 4 | chefe com 3 pontos de vida |
+| 1 | Floresta Sombria | 6 | árvores, vaga-lumes e castelo ao longe |
+| 2 | Cavernas Ecoantes | 7 | teto de pedra, estalactites e cogumelos brilhantes |
+| 3 | Ruínas do Deserto | 7 | dunas, colunas quebradas e arco em ruínas |
+| 4 | Bosque de Cristal | 7 | cristais gigantes, aurora e brilhos |
+| 5 | Castelo Sombrio | 8 | salão com janelas em arco, colunas e bandeiras |
+| 6 | Trono do Senhor das Trevas | 4 | sala do trono com lua de sangue e braseiros |
+
+Na última fase o portão fica **trancado com grades** até o chefe cair; cada
+pisão na cabeça dele tira uma vida, e ele fica mais rápido a cada golpe.
+
+![Chefe final](docs/screenshot-boss.png)
 
 ## Como jogar
 
@@ -48,6 +55,9 @@ buraco (ou encostar no chefe pelo lado), é **game over** — `R` reinicia a fas
 - `StaticBody2D` + `RectangleShape2D` para o chão e as plataformas
 - Dados das fases em `levels.gd` (o mesmo `main.gd` monta as seis)
 - Chefe com vida, invulnerabilidade temporária e ataque por salto
+- Visual medieval desenhado com `_draw()`: cavaleiro, castelo, tijolos, tochas e portão
+- Um cenário diferente por fase: floresta, caverna, deserto, cristais, salão e sala do trono
+- Texturas de chão por tema (grama, rocha, areia, cristal, madeira e pedra)
 - Salvamento em JSON com `FileAccess`
 
 ## Estrutura
@@ -65,6 +75,8 @@ scripts/
   player.gd    movimento, pulo com coyote time e queda no buraco
   boss.gd      patrulha, vida e derrota do chefe
   coin.gd      animação e coleta
+  brick.gd     tijolos de pedra do chão e das plataformas
+  door.gd      portão com tochas, grades e estado trancado/aberto
 ```
 
 ## Progresso salvo
@@ -89,6 +101,7 @@ No Windows, o arquivo fica em `%APPDATA%\Godot\app_userdata\Zepernet Quest\save.
 - Estado de jogo: vitória, game over, reinício e passagem de fase
 - Dados de fase em uma estrutura única, reaproveitada pelas seis fases
 - Chefe com vida, invulnerabilidade temporária e ataque por salto
+- Identidade visual medieval: cavaleiro com elmo, escudo e espada; castelo com bandeiras; portão com tochas e grades
 - Separação entre estado global (autoload) e lógica da fase
 - Criação de nós por código e desenho com `_draw()`
 - Persistência simples em JSON

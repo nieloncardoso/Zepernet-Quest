@@ -76,11 +76,53 @@ func bounce() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-14, -20, 28, 40), Color("#4fc3f7"))
-	draw_rect(Rect2(-14, -20, 28, 6), Color("#81d4fa"))
-	draw_rect(Rect2(-14, 8, 28, 12), Color("#2d8ab5"))
-	draw_rect(Rect2(-8, -12, 5, 8), Color.WHITE)
-	draw_rect(Rect2(3, -12, 5, 8), Color.WHITE)
-	var pupil_x := _facing * 1.5
-	draw_rect(Rect2(-7 + pupil_x, -10, 3, 5), Color("#111111"))
-	draw_rect(Rect2(4 + pupil_x, -10, 3, 5), Color("#111111"))
+	# Vira o desenho inteiro para o lado em que o herói está andando.
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_facing, 1.0))
+
+	# Capa do cavaleiro.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-6, -11), Vector2(-14, 3), Vector2(-12, 19), Vector2(-2, 16),
+	]), Color("#8e2330"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(6, -11), Vector2(12, 3), Vector2(10, 19), Vector2(2, 16),
+	]), Color("#7a1c28"))
+
+	# Espada erguida atrás do corpo.
+	draw_line(Vector2(-11, -2), Vector2(-16, -24), Color("#c7d0dc"), 3.0)
+	draw_line(Vector2(-11, -2), Vector2(-16, -24), Color("#8e9bb0"), 1.0)
+	draw_line(Vector2(-16, -2), Vector2(-7, -2), Color("#d8a53a"), 3.0)
+	draw_line(Vector2(-11, -2), Vector2(-11, 5), Color("#5b3d21"), 3.0)
+
+	# Pernas e botas.
+	draw_rect(Rect2(-9, 8, 8, 12), Color("#49525f"))
+	draw_rect(Rect2(1, 8, 8, 12), Color("#3f4854"))
+
+	# Peitoral e cinto.
+	draw_rect(Rect2(-10, -8, 20, 18), Color("#7d8ba1"))
+	draw_rect(Rect2(-8, -6, 16, 10), Color("#a6b4c8"))
+	draw_rect(Rect2(-10, 4, 20, 4), Color("#d8a53a"))
+	draw_rect(Rect2(-2, 3, 4, 6), Color("#b8860b"))
+
+	# Elmo com fenda e pluma.
+	draw_rect(Rect2(-9, -20, 18, 14), Color("#8e9bb0"))
+	draw_rect(Rect2(-9, -20, 18, 4), Color("#aab6c8"))
+	draw_rect(Rect2(-7, -13, 14, 3), Color("#1b1f27"))
+	draw_rect(Rect2(-3, -12.5, 3, 2.5), Color("#7fe7ff"))
+	draw_rect(Rect2(2, -12.5, 3, 2.5), Color("#7fe7ff"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(0, -20), Vector2(-2, -28), Vector2(6, -24),
+		Vector2(10, -30), Vector2(9, -21), Vector2(3, -19),
+	]), Color("#d9483b"))
+
+	# Escudo na frente, com cruz dourada.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(4, -6), Vector2(13, -8), Vector2(15, 2),
+		Vector2(9, 10), Vector2(4, 2),
+	]), Color("#2f5d8a"))
+	draw_polyline(PackedVector2Array([
+		Vector2(4, -6), Vector2(13, -8), Vector2(15, 2),
+		Vector2(9, 10), Vector2(4, 2), Vector2(4, -6),
+	]), Color("#d8a53a"), 1.5)
+	draw_line(Vector2(9, -8), Vector2(9, 10), Color("#d8a53a"), 1.2)
+
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

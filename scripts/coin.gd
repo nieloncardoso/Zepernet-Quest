@@ -24,6 +24,13 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 11.0 * pulse, Color("#ffe082"))
 	draw_arc(Vector2.ZERO, 6.0 * pulse, 0.0, TAU, 20, Color("#b8860b"), 1.5)
 
+	# Coroa gravada no centro da moeda.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-6, 3) * pulse, Vector2(-6, -3) * pulse, Vector2(-3, 0) * pulse,
+		Vector2(0, -4) * pulse, Vector2(3, 0) * pulse, Vector2(6, -3) * pulse,
+		Vector2(6, 3) * pulse,
+	]), Color("#b8860b"))
+
 
 func _on_body_entered(body: Node2D) -> void:
 	if _taken or not body is CharacterBody2D:
