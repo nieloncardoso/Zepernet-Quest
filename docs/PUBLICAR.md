@@ -1,9 +1,9 @@
 # Publicar o Zepernet Quest
 
-O jogo está com as **seis fases** prontas: floresta, caverna, deserto, cristal,
-castelo e o trono do chefe. Cada fase tem controle do herói, placar de moedas,
-porta dourada, game over e reinício com `R`; a última tem o **chefe** (três
-pisões na cabeça para vencer).
+O jogo está com as **oito fases** prontas: floresta, caverna, deserto, cristal,
+castelo, pântano, masmorra e o trono do chefe. Cada fase tem controle do herói,
+placar de moedas, porta dourada, game over e reinício com `R`; cinco fases têm
+inimigos e a última tem o **chefe** (seis pisões na cabeça para vencer).
 
 O build para navegador já está em `docs/` e é o que o GitHub Pages publica. O
 projeto usa o renderer **Compatibility** e exporta **sem threads**, para
@@ -62,11 +62,12 @@ Depois abra `http://localhost:8000`.
 
 ## 5. Checklist do critério mínimo
 
-- [x] Seis fases completas, da primeira ao trono do chefe
+- [x] Oito fases completas, da primeira ao trono do chefe
 - [x] Controle do herói (andar e pular)
 - [x] Placar de moedas na tela (`Moedas: x / y`)
-- [x] Game over ao cair no buraco ou encostar no chefe
+- [x] Inimigos em cinco fases, com pisão e dano lateral
+- [x] Game over ao cair no buraco, ficar sem corações ou encostar no chefe
 - [x] Reinício com `R`, sem intervenção de quem desenvolveu
-- [x] Chefe final com três pontos de vida
+- [x] Chefe final com seis pontos de vida
 - [x] Build web gerado em `docs/`
 - [ ] GitHub Pages ativado (passo 1)
