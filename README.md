@@ -15,6 +15,15 @@ corações**: encostar no chefe ou levar uma bola de fogo custa um coração.
 
 **Jogue no navegador:** <https://nieloncardoso.github.io/Zepernet-Quest/>
 
+## Menu de entrada
+
+![Menu de entrada](docs/screenshot-menu.png)
+
+O jogo abre num menu desenhado por código, com castelo, lua e lanternas. As
+opções são **Jogar**, **Som: ligado/desligado** e **Como jogar** — use `↑` `↓`
+(ou `W` `S`) e `Enter`/`Espaço`, ou o mouse. `Esc` volta ao menu a qualquer
+momento, inclusive no meio de uma fase.
+
 ## As oito fases
 
 | # | Fase | Moedas | Cenário |
@@ -45,6 +54,7 @@ o herói.
 | `Espaço` / `W` / `↑` | pular (segurar = pulo mais alto) |
 | `R` | reiniciar a fase |
 | `M` | ligar/desligar o som |
+| `Esc` | voltar ao menu |
 | `1`–`8` | ir direto para uma fase (atalho) |
 
 ## Como executar
@@ -74,6 +84,7 @@ o herói.
 ```
 audio/         WAVs gerados por tools/gen_audio.py (efeitos e músicas)
 scenes/
+  menu.tscn    menu de entrada (título, opções e fundo)
   main.tscn    fase atual (o script monta o cenário)
   player.tscn  personagem (CharacterBody2D + colisão)
   coin.tscn    moeda (Area2D + colisão circular)
@@ -81,6 +92,7 @@ scenes/
 scripts/
   game.gd      autoload: recordes, salvamento, teclas e progresso da partida
   audio.gd     autoload: efeitos, músicas em loop e tecla M
+  menu.gd      menu desenhado por código, navegação por teclado e mouse
   levels.gd    dados das 8 fases (cenário, plataformas, moedas, chefe)
   main.gd      monta a fase, HUD, vitória, game over e passagem de fase
   player.gd    movimento, pulo com coyote time, dano e queda no buraco
@@ -114,6 +126,7 @@ No Windows, o arquivo fica em `%APPDATA%\Godot\app_userdata\Zepernet Quest\save.
 ## O que pratiquei
 
 - Física de plataforma: gravidade, pulo com altura variável, *coyote time* e *jump buffer*
+- Menu de entrada com navegação por teclado e mouse, recorde e tela de instruções
 - Estado de jogo: vitória, game over, reinício e passagem de fase
 - Dados de fase em uma estrutura única, reaproveitada pelas oito fases
 - Chefe com máquina de estados: patrulha, pré-aviso, investida, salto, tiro e recuperação

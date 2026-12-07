@@ -38,6 +38,11 @@ func _add_action(action: StringName, keys: Array) -> void:
 		event.physical_keycode = key
 		if not InputMap.action_has_event(action, event):
 			InputMap.action_add_event(action, event)
+		# Reserva pelo código lógico: alguns navegadores não informam o físico.
+		var logical := InputEventKey.new()
+		logical.keycode = key
+		if not InputMap.action_has_event(action, logical):
+			InputMap.action_add_event(action, logical)
 
 
 func load_save() -> void:

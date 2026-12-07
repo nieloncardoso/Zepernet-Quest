@@ -113,7 +113,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey):
 		return
 	var key := event as InputEventKey
-	if key.pressed and not key.echo and key.physical_keycode == KEY_M:
+	var code := key.keycode
+	if code == 0:
+		code = key.physical_keycode
+	if key.pressed and not key.echo and code == KEY_M:
 		toggle_mute()
 		get_viewport().set_input_as_handled()
 

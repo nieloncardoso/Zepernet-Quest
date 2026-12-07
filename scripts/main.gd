@@ -120,7 +120,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if not key.pressed or key.echo:
 		return
-	var index := int(key.physical_keycode) - int(KEY_1)
+	var code := key.keycode
+	if code == 0:
+		code = key.physical_keycode
+	if code == KEY_ESCAPE:
+		_transitioning = true
+		Game.run_active = false
+		Audio.stop_music()
+		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+		return
+	var index := int(code) - int(KEY_1)
 	if index >= 0 and index < _level_count:
 		Game.start_run()
 		Game.current_level = index
@@ -1036,7 +1045,7 @@ func _build_hud() -> void:
 	_update_score()
 	_update_record()
 	_update_boss_hp()
-	_hint_label.text = "A/D ou setas para andar · Espaço para pular · R para reiniciar · M para som"
+	_hint_label.text = "A/D ou setas para andar · Espaço para pular · R para reiniciar · M para som · Esc menu"
 
 
 func _build_game_over() -> void:
@@ -1150,7 +1159,7 @@ func _game_over(reason: String) -> void:
 	_player.stop()
 	_message_timer.stop()
 	_message_label.text = ""
-	_hint_label.text = "R para reiniciar a fase"
+	_hint_label.text = "R para reiniciar a fase · Esc para o menu"
 	_overlay_reason.text = reason
 	Audio.stop_music()
 	Audio.sfx("gameover")
@@ -1234,7 +1243,7 @@ func _finish() -> void:
 		"Você salvou o reino! %d moedas em %.1f s." % [Game.run_coins, Game.run_time],
 		0.0
 	)
-	_hint_label.text = "R para jogar de novo"
+	_hint_label.text = "R para jogar de novo · Esc para o menu"
 	if is_record:
 		_message_label.text += "  Novo recorde!"
 	_update_record()
