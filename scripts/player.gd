@@ -1,6 +1,8 @@
 extends CharacterBody2D
-## Personagem da Quest: corre, pula com altura variável e volta ao início
-## se cair no buraco.
+## Personagem da Quest: corre, pula com altura variável e avisa a fase
+## quando cai no buraco (a fase decide se é game over).
+
+signal fell
 
 const SPEED := 320.0
 const ACCEL := 2400.0
@@ -13,19 +15,21 @@ const FALL_LIMIT := 900.0
 
 var can_move := true
 
-var _spawn_position := Vector2.ZERO
+var _fell := false
 var _coyote := 0.0
 var _buffer := 0.0
 var _facing := 1.0
 
 
-func _ready() -> void:
-	_spawn_position = global_position
-
-
 func _physics_process(delta: float) -> void:
+	if _fell:
+		return
+
 	if global_position.y > FALL_LIMIT:
-		respawn()
+		_fell = true
+		velocity = Vector2.ZERO
+		fell.emit()
+		return
 
 	# Gravidade e tempo de "coyote" (pular logo depois de sair da borda).
 	if not is_on_floor():
@@ -59,11 +63,6 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 
 	move_and_slide()
-
-
-func respawn() -> void:
-	global_position = _spawn_position
-	velocity = Vector2.ZERO
 
 
 func stop() -> void:

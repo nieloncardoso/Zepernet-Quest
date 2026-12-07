@@ -2,7 +2,7 @@
 
 Jogo 2D de plataforma em **Godot 4.7**, escrito em **GDScript**. O personagem, as moedas e o cenário são desenhados por código — o projeto não depende de imagens externas.
 
-Objetivo: pegar as **6 moedas** e chegar à **porta dourada**.
+Objetivo: pegar as **6 moedas** e chegar à **porta dourada**. Se cair no buraco, é **game over** — `R` reinicia a fase.
 
 ![Fase do jogo](docs/screenshot.png)
 
@@ -39,8 +39,8 @@ scenes/
   coin.tscn    moeda (Area2D + colisão circular)
 scripts/
   game.gd      autoload: recordes, salvamento e teclas
-  main.gd      monta cenário, moedas, HUD e controla a vitória
-  player.gd    movimento, pulo com coyote time e respawn
+  main.gd      monta cenário, moedas, HUD, vitória e game over
+  player.gd    movimento, pulo com coyote time e queda no buraco
   coin.gd      animação e coleta
 ```
 
@@ -62,6 +62,7 @@ No Windows, o arquivo fica em `%APPDATA%\Godot\app_userdata\Zepernet Quest\save.
 ## O que pratiquei
 
 - Física de plataforma: gravidade, pulo com altura variável, *coyote time* e *jump buffer*
+- Estado de jogo: vitória, game over e reinício sem recarregar o programa
 - Separação entre estado global (autoload) e lógica da fase
 - Criação de nós por código e desenho com `_draw()`
 - Persistência simples em JSON

@@ -55,12 +55,15 @@ var _record_label: Label
 var _message_label: Label
 var _hint_label: Label
 var _message_timer: Timer
+var _overlay: Control
+var _overlay_score: Label
 
 var _coins := 0
 var _total_coins := 0
 var _elapsed := 0.0
 var _started := false
 var _finished := false
+var _dead := false
 
 
 func _ready() -> void:
@@ -69,6 +72,7 @@ func _ready() -> void:
 	_build_player()
 	_build_goal()
 	_build_hud()
+	_build_game_over()
 
 
 func _process(delta: float) -> void:
@@ -78,7 +82,7 @@ func _process(delta: float) -> void:
 
 	if not _started and (Input.get_axis(&"move_left", &"move_right") != 0.0 or Input.is_action_just_pressed(&"jump")):
 		_started = true
-	if _started and not _finished:
+	if _started and not _finished and not _dead:
 		_elapsed += delta
 
 
@@ -163,6 +167,7 @@ func _create_body(rect: Rect2, color: Color, top_color: Color, draw_visual: bool
 func _build_player() -> void:
 	_player = PlayerScene.instantiate()
 	_player.position = SPAWN
+	_player.fell.connect(_on_player_fell)
 	add_child(_player)
 
 
@@ -228,8 +233,59 @@ func _build_hud() -> void:
 	_hint_label.text = "A/D ou setas para andar · Espaço para pular · R para reiniciar"
 
 
+func _build_game_over() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 2
+	add_child(layer)
+
+	_overlay = Control.new()
+	_overlay.visible = false
+	layer.add_child(_overlay)
+	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var bg := ColorRect.new()
+	_overlay.add_child(bg)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.02, 0.02, 0.05, 0.72)
+
+	var title := Label.new()
+	title.text = "GAME OVER"
+	title.position = Vector2(0, 250)
+	title.size = Vector2(1280, 80)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_color_override("font_color", Color("#ff6b6b"))
+	_overlay.add_child(title)
+
+	var reason := Label.new()
+	reason.text = "Você caiu no abismo."
+	reason.position = Vector2(0, 340)
+	reason.size = Vector2(1280, 30)
+	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reason.add_theme_font_size_override("font_size", 22)
+	_overlay.add_child(reason)
+
+	_overlay_score = Label.new()
+	_overlay_score.position = Vector2(0, 390)
+	_overlay_score.size = Vector2(1280, 30)
+	_overlay_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overlay_score.add_theme_font_size_override("font_size", 22)
+	_overlay.add_child(_overlay_score)
+
+	var retry := Label.new()
+	retry.text = "Pressione R para reiniciar"
+	retry.position = Vector2(0, 450)
+	retry.size = Vector2(1280, 30)
+	retry.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	retry.add_theme_font_size_override("font_size", 20)
+	retry.modulate = Color(1, 1, 1, 0.85)
+	_overlay.add_child(retry)
+
+
 func _update_score() -> void:
 	_score_label.text = "Moedas: %d / %d" % [_coins, _total_coins]
+	if _overlay_score != null:
+		_overlay_score.text = _score_label.text
 
 
 func _update_record() -> void:
@@ -246,8 +302,20 @@ func _on_coin_collected() -> void:
 		_show_message("Tudo coletado! Vá até a porta dourada.", 1.8)
 
 
+func _on_player_fell() -> void:
+	if _finished or _dead:
+		return
+	_dead = true
+	_player.stop()
+	_message_timer.stop()
+	_message_label.text = ""
+	_hint_label.text = "R para reiniciar"
+	_update_score()
+	_overlay.visible = true
+
+
 func _on_goal_entered(body: Node2D) -> void:
-	if _finished or not body is CharacterBody2D:
+	if _finished or _dead or not body is CharacterBody2D:
 		return
 	if _coins < _total_coins:
 		_show_message("Faltam %d moeda(s)." % (_total_coins - _coins), 1.5)
